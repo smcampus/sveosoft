@@ -1,5 +1,5 @@
 """Hebrew pages of sveosoft.com. Text and the drawn visuals (all names and numbers invented)."""
-from build import BADGES, CONTACT, SC, SITE, icon, path, url
+from build import BADGES, CONTACT, FORMS, SC, SITE, icon, path, url
 
 C = CONTACT
 ORG = {"@type": "Organization", "name": "Sveosoft", "url": SITE + "/"}
@@ -839,6 +839,37 @@ def not_found():
     return dict(slug="404", lang="he", title="העמוד לא נמצא | Sveosoft", desc="העמוד לא נמצא.", body=body)
 
 
+def work():
+    """/work: forms of Hanoar Hatsioni youth village, used daily by the farm's youth on their phones.
+    A page of its own (no site menu), not in the sitemap. The photo is the farm itself, from the old page."""
+    def tile(key, cls, ic, title, note, label, go=False):
+        return ('<a class="wk-tile %s" href="%s" rel="noopener" aria-label="%s"><span class="ic">%s</span>'
+                '<span class="tx"><b>%s</b><small>%s</small></span>%s</a>'
+                % (cls, FORMS[key], label, icon(ic), title, note, '<span class="go">לטופס</span>' if go else ""))
+    body = ('<div class="wk">'
+            '<div class="wk-bg" aria-hidden="true"><img src="/farm/farm-800.jpg" '
+            'srcset="/farm/farm-800.jpg 800w, /farm/farm-1500.jpg 1500w" sizes="100vw" alt="" width="800" height="598"></div>'
+            '<main id="main" class="wk-main">'
+            '<div class="wk-intro"><img class="wk-farm" src="/farm/farm-logo-white.png" width="340" height="52" '
+            'alt="חוות הנוער הציוני ע״ש ד״ר ישראל גולדשטיין">'
+            '<h1>דיווח שעות והרשמה לעבודה</h1><p>בוחרים טופס, ממלאים ושולחים.</p></div>'
+            '<div class="wk-sheet">'
+            '<h2 class="wk-h">דיווח שעות</h2>%s'
+            '<h2 class="wk-h">הרשמה לעבודה</h2><div class="wk-pair">%s%s</div>'
+            '<p class="wk-note">הטפסים נפתחים ב-Google Forms.</p>'
+            '<footer class="wk-foot"><a class="wk-sv" href="/"><img src="/logo-mark.png" width="150" height="36" alt="Sveosoft"></a>'
+            '<a href="%s">הצהרת נגישות</a></footer>'
+            '</div></main></div>'
+            % (tile("workhours", "hours", "clock", "דיווח שעות עבודה", "שם, מקום עבודה, תאריך ושעות",
+                    "דיווח שעות עבודה", go=True),
+               tile("preparation1", "guests", "people", "הכנה לאורחים", "שם, קבוצה וטלפון", "הרשמה להכנה לאורחים"),
+               tile("preparation2", "pnim", "home", "הכנה לפנימייה", "שם, קבוצה וטלפון", "הרשמה להכנה לפנימייה"),
+               path("accessibility")))
+    return dict(slug="work", lang="he", title="דיווח שעות והרשמה לעבודה, חוות הנוער הציוני | Sveosoft",
+                desc="דיווח שעות עבודה, הרשמה להכנה לאורחים והרשמה להכנה לפנימייה בחוות הנוער הציוני.",
+                body=body, noindex=True, bare=True)
+
+
 def pages():
     return [home(), smartcampus(), kfar_noar(), pnimia(), merkaz_lemida(), nochechut(), chanichim(),
-            mosdot(), tzevatim(), about(), contacts(), accessibility()]
+            mosdot(), tzevatim(), about(), contacts(), accessibility(), work()]

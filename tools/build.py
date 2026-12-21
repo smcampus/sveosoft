@@ -22,7 +22,7 @@ OUT = os.path.join(ROOT, "docs")
 SRC = os.path.join(ROOT, "src")
 SITE = "https://www.sveosoft.com"
 SC = "https://www.smart-campus.co.il"
-VERSION = "20261220c"
+VERSION = "20261221b"
 
 CONTACT = {
     "email": "info@sveosoft.com",
@@ -207,7 +207,7 @@ def head(p):
         '<!doctype html><html lang="%s" dir="%s" class="no-js"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
         '<title>%s</title><meta name="description" content="%s">'
-        '<link rel="canonical" href="%s">%s'
+        '%s<link rel="canonical" href="%s">%s'
         '<meta property="og:type" content="website"><meta property="og:site_name" content="Sveosoft">'
         '<meta property="og:locale" content="%s"><meta property="og:title" content="%s">'
         '<meta property="og:description" content="%s"><meta property="og:url" content="%s">'
@@ -219,7 +219,8 @@ def head(p):
         '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
         '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&display=swap">'
         '<link rel="stylesheet" href="/style.css?v=%s">%s</head>'
-        % (lang, "rtl" if lang == "he" else "ltr", esc(p["title"]), esc(p["desc"]), canon, alt,
+        % (lang, "rtl" if lang == "he" else "ltr", esc(p["title"]), esc(p["desc"]),
+           '<meta name="robots" content="noindex">' if p.get("noindex") else "", canon, alt,
            og_locale, esc(p["title"]), esc(p["desc"]), canon, SITE, VERSION, ld))
 
 
@@ -238,6 +239,9 @@ def nowrap(html):
 
 
 def render(p):
+    if p.get("bare"):  # a page of its own, without the site menu and footer (/work)
+        return (head(p) + '<body class="bare">' + nowrap(p["body"]) +
+                '<script src="/main.js?v=%s" defer></script></body></html>' % VERSION)
     current = path(p["slug"]) if p["slug"] != "index" else "/"
     return (head(p) + "<body>" + header(p["lang"], current) + '<main id="main">' + nowrap(p["body"]) +
             "</main>" + footer(p["lang"]) +
@@ -254,16 +258,37 @@ def redirect_page(target):
             '<p><a href="%s">המשך</a></p></body></html>' % (absu, target, json.dumps(target), target))
 
 
+# Google Forms of Hanoar Hatsioni youth village (חוות הנוער הציוני), linked from the old Wix /work page.
+# Old addresses (/workhours, /preparation1 ...) redirect straight to them, see REDIRECTS in build.py.
+FORMS = {
+    "workhours": "https://docs.google.com/forms/d/e/1FAIpQLSfOmDsPO0OpreU9hbDzK2_EE_h3qCZvkS8Ek6hL6oDjMRouSQ/viewform",
+    "preparation1": "https://docs.google.com/forms/d/e/1FAIpQLSfWc_FE-eHyvv75SlcTNWtDMc-Ip-gjpdceTEr67qTZE0TOXw/viewform",
+    "preparation2": "https://docs.google.com/forms/d/e/1FAIpQLSdI7U_w7I5sMuJAJ8oL-n6vgSDWZTiZlEm2CVJpaCBuo2SkKg/viewform",
+    "sec-hours": "https://docs.google.com/forms/d/e/1FAIpQLSdd1e6f-to4wwddrjUXrWZ8vgTX6ZY1lEC4ujTccwmcYAm1hA/viewform",
+    "ishur": "https://docs.google.com/forms/d/e/1FAIpQLSeMPIljr1osQdok_Edt2zbGE9OnVsoq4QOJHm8D9tkyV1cXxw/viewform",
+    "covid": "https://docs.google.com/forms/d/e/1FAIpQLSec4CVOR7BJGLem6HirudUgE9-YFCCuc25d1e9EVwxBVuM9Zg/viewform",
+}
+
+
 # Old Wix addresses without a page of their own -> where they go now.
 REDIRECTS = {
     "shirutim": "/", "automation-of-business-processes-he": "/", "aplikaciot-mutamot": "/",
     "projekts-he": "/", "project": "/en", "kopiya-1": "/en",
     "copy-of": "/", "copy-of-1": "/", "copy-of-2": "/", "havilot": "/", "cars": "/",
-    "תמונות": path("smartcampus"), "covid": path("smartcampus"),
-    "blank": path("contacts-he"),
+    "he": "/", "main": "/", "fullscreen-page": "/", "popup-vmz02": "/", "popup-vmz03": "/",
+    "kopiya-ip-telefoniya-vmz04": "/",
+    # Russian pages of the old site: the English site is the closest
+    "ru": "/en", "about": "/en", "contact": "/en", "uslugi": "/en", "otzyvy": "/en",
+    "ip-telefoniya": "/en", "po-dlya-mobilnyh": "/en", "automation-of-business-processes": "/en",
+    "תמונות": path("smartcampus"), "smartcampus-old": path("smartcampus"),
+    "blank": path("contacts-he"), "oleg": path("contacts-he"),
+    # Hanoar Hatsioni youth village: forms still in use (list on /work), straight to the Google Form
+    "workhours": FORMS["workhours"], "preparation1": FORMS["preparation1"],
+    "preparation2": FORMS["preparation2"], "sec-hours": FORMS["sec-hours"],
+    "ishur": FORMS["ishur"], "covid": FORMS["covid"],
     # client pages of the old site: straight to the client's own Smart Campus system
-    "hava": "https://hava.smart-campus.co.il/", "sec-hours": "https://hava.smart-campus.co.il/",
-    "workhours": "https://hava.smart-campus.co.il/",
+    "hava": "https://hava.smart-campus.co.il/", "hava-1": "https://hava.smart-campus.co.il/",
+    "hava-new-user": "https://hava.smart-campus.co.il/",
     "neurim": "https://neurim.smart-campus.co.il/", "sc-neurim": "https://neurim.smart-campus.co.il/",
 }
 
@@ -280,7 +305,7 @@ def main():
     for extra in sorted(os.listdir(SRC)):
         if extra.endswith(".png"):
             shutil.copy(os.path.join(SRC, extra), os.path.join(OUT, extra))
-    for folder in ("clients", "people", "certs"):
+    for folder in ("clients", "people", "certs", "farm"):
         shutil.copytree(os.path.join(SRC, folder), os.path.join(OUT, folder))
     seen = set()
     for p in pages:
@@ -300,7 +325,7 @@ def main():
         f.write(render(nf))
     # sitemap: only real pages
     urls = "".join("<url><loc>%s</loc></url>" % (SITE + "/" if p["slug"] == "index" else url(p["slug"]))
-                   for p in pages)
+                   for p in pages if not p.get("noindex"))
     with open(os.path.join(OUT, "sitemap.xml"), "w", encoding="utf-8") as f:
         f.write('<?xml version="1.0" encoding="UTF-8"?>\n'
                 '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">%s</urlset>\n' % urls)
